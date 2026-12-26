@@ -1,0 +1,12 @@
+@model CinemaApp.ViewModels.RegisterVm
+@{ ViewData["Title"] = "Register"; }
+<h1>Register</h1>
+<form asp-action="Register" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Email"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span>
+    <label asp-for="City"></label><input asp-for="City" class="form-control" /><span asp-validation-for="City" class="text-danger"></span>
+    <label asp-for="Password"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span>
+    <label asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" class="form-control" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+    <button class="btn btn-primary mt-3">Create account</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

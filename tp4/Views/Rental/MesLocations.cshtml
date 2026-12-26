@@ -1,0 +1,5 @@
+@model IReadOnlyList<CinemaApp.ViewModels.RentalHistoryItemVm>
+@{ ViewData["Title"] = "Mes locations"; }
+<h1>Mes locations</h1>
+@if (TempData["RentalError"] is string error) { <div class="alert alert-danger">@error</div> }
+<table class="table"><thead><tr><th>Film</th><th>Date</th><th></th></tr></thead><tbody>@foreach(var r in Model){<tr><td>@r.MovieTitle</td><td>@r.RentedAt.ToLocalTime()</td><td><a asp-action="Details" asp-route-id="@r.RentalId">Détails</a></td></tr>}</tbody></table>

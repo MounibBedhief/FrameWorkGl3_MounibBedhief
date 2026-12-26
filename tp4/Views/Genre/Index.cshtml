@@ -1,0 +1,14 @@
+@model List<Genre>
+
+<h1>Genres</h1>
+<p><a asp-action="Create">Create new</a></p>
+
+<table class="table">
+    <thead><tr><th>Id</th><th>Name</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach (var g in Model)
+    {
+        <tr><td>@g.Id</td><td>@g.Name</td><td><a asp-action="Edit" asp-route-id="@g.Id">Edit</a> | <a asp-action="Delete" asp-route-id="@g.Id">Delete</a></td></tr>
+    }
+    </tbody>
+</table>

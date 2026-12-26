@@ -1,0 +1,4 @@
+@model CinemaApp.Models.Genre
+<h1>Supprimer le genre @Model.Name</h1>
+@if ((bool)ViewBag.CanDelete) { <form asp-action="Delete" asp-route-id="@Model.Id" method="post"><button class="btn btn-danger">Confirmer la suppression</button></form> } else { <p class="text-danger">Le genre contient des films et ne peut pas être supprimé.</p> }
+<a asp-action="Index">Retour</a>

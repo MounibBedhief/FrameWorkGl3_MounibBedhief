@@ -1,0 +1,12 @@
+@model CinemaApp.ViewModels.LoginVm
+@{ ViewData["Title"] = "Login"; }
+<h1>Login</h1>
+<form asp-action="Login" method="post">
+    <input asp-for="ReturnUrl" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Email"></label><input asp-for="Email" class="form-control" />
+    <label asp-for="Password"></label><input asp-for="Password" class="form-control" />
+    <label><input asp-for="RememberMe" /> Remember me</label>
+    <button class="btn btn-primary mt-3">Sign in</button>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

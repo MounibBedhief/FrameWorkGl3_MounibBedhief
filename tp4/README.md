@@ -1,0 +1,25 @@
+TP4 – Réponses au compte rendu (Q1–Q11)
+
+
+1. IGenericRepository<T> ne peut pas savoir tout seul s'il doit utiliser CatalogDbContext ou RentalDbContext, car il reçoit uniquement le type T. Dans notre cas, le repository générique est associé à CatalogDbContext, tandis que les opérations liées aux locations utilisent directement des services ou repositories associés à RentalDbContext. Une autre solution serait d'ajouter un deuxième paramètre générique, comme IGenericRepository<T,TContext>, mais cela rendrait son utilisation un peu plus compliquée.
+
+2. Le repository s'occupe principalement des opérations sur les données et du suivi des modifications. Le service, quant à lui, gère la logique métier et décide à quel moment appeler SaveChangesAsync pour enregistrer les changements. Lorsqu'on utilise plusieurs repositories avec le même contexte, le modèle Unit of Work permet de centraliser cette validation et de gérer les transactions. En revanche, lorsque plusieurs bases de données sont concernées, il faut prévoir une autre stratégie pour garder les données cohérentes.
+
+3. Les avis stockés dans MongoDB ne sont pas gérés comme les entités classiques d'Entity Framework. Ce sont des documents MongoDB et non des entités suivies par un DbSet<T>. Le repository générique prévu pour EF Core ne convient donc pas directement, car MongoDB possède son propre fonctionnement et ses propres opérations.
+
+4. On ne peut pas faire directement un join entre deux bases utilisant des contextes ou des providers différents avec une seule requête LINQ traduite par EF Core. Pour résoudre ce problème, le service récupère d'abord les locations depuis la base Rental, puis récupère en une seule deuxième requête les identifiants distincts des films concernés. Ensuite, il associe les titres aux locations directement en mémoire. Cette solution évite de faire une requête pour chaque location et donc d'avoir le problème du N+1.
+
+5. Un service Singleton ne doit pas dépendre directement d'un service Scoped, car ce dernier peut contenir un DbContext dont la durée de vie est limitée à une requête. Le Singleton risque alors de conserver cette dépendance trop longtemps. En plus, DbContext n'est pas conçu pour être utilisé simultanément par plusieurs threads. C'est pourquoi le service qui utilise ce contexte doit rester Scoped.
+
+6. ASP.NET Core Identity utilise un troisième contexte appelé AppIdentityDbContext, séparé de celui du catalogue et de celui des locations. Le CustomerId est simplement enregistré comme une référence vers le client dans l'application. Il n'y a pas de clé étrangère directe, car les utilisateurs Identity et les clients sont stockés dans des bases et des contextes différents.
+
+7. Dans le pipeline ASP.NET Core, il faut toujours appeler UseAuthentication() avant UseAuthorization(). L'authentification permet d'identifier l'utilisateur, tandis que l'autorisation vérifie ensuite s'il a le droit d'accéder à la ressource. Si on inverse cet ordre, les endpoints protégés risquent de considérer l'utilisateur comme anonyme.
+
+8. Lors de l'inscription, on commence par créer le compte utilisateur avec ASP.NET Core Identity, puis on crée le client correspondant dans la base Rental. L'identifiant du client est ensuite enregistré dans ApplicationUser.CustomerId. Si la création du client échoue, on supprime le compte Identity qui vient d'être créé afin d'éviter de garder un compte incomplet. Cette opération de compensation permet de limiter les incohérences entre les deux bases. De plus, la location prévoit une nouvelle tentative de liaison avec le client de manière idempotente.
+
+9. Le comportement dépend de l'état de l'utilisateur. Si une personne n'est pas connectée et essaie d'accéder à une page protégée, elle est généralement redirigée vers la page de connexion avec une réponse HTTP 302. Par contre, si elle est déjà connectée mais ne possède pas le rôle Admin demandé, l'accès lui est refusé avec une réponse HTTP 403. Selon la configuration, elle peut également être redirigée vers une page d'accès refusé.
+
+10. Le problème peut apparaître lorsque deux utilisateurs essaient de louer le même film au même moment. Les deux peuvent lire IsAvailable = true avant que l'un d'eux n'effectue la réservation. Cela peut provoquer deux locations pour un seul film. Pour éviter ce problème, RentAsync utilise une mise à jour conditionnelle atomique avec WHERE IsAvailable = true. Ainsi, seule la première requête réussit à modifier la disponibilité du film. Les autres requêtes ne modifient aucune ligne et la location est refusée.
+
+11. Si on ne vérifie pas que la location appartient bien à l'utilisateur connecté, celui-ci peut modifier l'identifiant dans l'URL pour essayer d'accéder à la location d'une autre personne. Ce type de faille est appelé IDOR ou BOLA. Pour éviter cela, la méthode GetOwnedRentalAsync vérifie à la fois l'identifiant de la location et le CustomerId de l'utilisateur connecté avant de retourner les informations. Ainsi, un utilisateur ne peut consulter que ses propres locations.
+

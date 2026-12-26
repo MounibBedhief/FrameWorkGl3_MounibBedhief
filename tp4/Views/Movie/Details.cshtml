@@ -1,0 +1,6 @@
+@model CinemaApp.Models.Movie
+@{ ViewData["Title"] = Model.Name; }
+<h1>@Model.Name</h1><p>Genre : @Model.Genre?.Name</p><p>Disponible : @(Model.IsAvailable ? "Oui" : "Non")</p>
+@if (TempData["RentalError"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (User.Identity?.IsAuthenticated == true && Model.IsAvailable) { <form asp-controller="Rental" asp-action="Louer" asp-route-movieId="@Model.Id" method="post"><button class="btn btn-primary">Louer</button></form> }
+<a asp-action="Index">Retour au catalogue</a>
