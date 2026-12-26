@@ -1,0 +1,17 @@
+@model Movie
+
+<h1>@Model.Name</h1>
+<p>Id: @Model.Id</p>
+<p>Genre: @Model.Genre?.Name</p>
+<p>Disponible: @(Model.IsAvailable ? "Oui" : "Non")</p>
+@if (TempData["RentalError"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (Model.IsAvailable)
+{
+    <form asp-action="Rent" asp-route-id="@Model.Id" method="post">
+        @Html.AntiForgeryToken()
+        <label for="customerId">Client</label>
+        <input id="customerId" name="customerId" type="number" min="1" value="1" required class="form-control" />
+        <button type="submit" class="btn btn-primary mt-2">Louer</button>
+    </form>
+}
+<a asp-action="Index">Back to list</a>

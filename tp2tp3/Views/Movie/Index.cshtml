@@ -1,0 +1,37 @@
+@model MovieIndexViewModel
+
+<h1>Movies</h1>
+<p><a asp-action="Create" class="btn btn-primary">Ajouter un film</a></p>
+<table class="table">
+    <thead>
+        <tr>
+            <th><a asp-action="Index" asp-route-sortOrder="@(Model.SortOrder == "name" ? "name_desc" : "name")" asp-route-page="1" asp-route-pageSize="@Model.PageSize">Name</a></th>
+            <th><a asp-action="Index" asp-route-sortOrder="@(Model.SortOrder == "genre" ? "genre_desc" : "genre")" asp-route-page="1" asp-route-pageSize="@Model.PageSize">Genre</a></th>
+            <th>Disponible</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var movie in Model.Movies)
+    {
+        <tr>
+            <td>@movie.Name</td><td>@movie.Genre?.Name</td><td>@(movie.IsAvailable ? "Oui" : "Non")</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@movie.Id">Details</a> |
+                <a asp-action="Edit" asp-route-id="@movie.Id">Edit</a> |
+                <a asp-action="Delete" asp-route-id="@movie.Id">Delete</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+<nav aria-label="Movie pages" class="d-flex align-items-center gap-3">
+    @if (Model.HasPreviousPage)
+    {
+        <a asp-action="Index" asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize">Précédent</a>
+    }
+    <span>Page @Model.Page sur @Model.TotalPages</span>
+    @if (Model.HasNextPage)
+    {
+        <a asp-action="Index" asp-route-sortOrder="@Model.SortOrder" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize">Suivant</a>
+    }
+</nav>

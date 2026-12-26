@@ -1,0 +1,9 @@
+@model Movie
+<h1>Supprimer un film</h1>
+<div class="alert alert-warning">Confirmer la suppression de « @Model.Name » ?</div>
+<dl class="row"><dt class="col-sm-2">Genre</dt><dd class="col-sm-10">@Model.Genre?.Name</dd></dl>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-danger">Supprimer</button>
+    <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+</form>

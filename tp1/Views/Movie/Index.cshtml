@@ -1,0 +1,12 @@
+@model AspCoreFirstApp.Models.MovieIndexViewModel
+
+@if (Model.Movie is not null)
+{
+    <h2>@Model.Movie.Name</h2>
+}
+
+@foreach (var item in Model.Movies)
+{
+    <h3>@item.Name</h3>
+
+}
